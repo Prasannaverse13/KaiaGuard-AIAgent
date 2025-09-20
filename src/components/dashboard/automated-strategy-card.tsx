@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -8,9 +8,35 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Bot, Zap, Coins, ArrowRightLeft } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import { assessProtocolDetails } from '@/app/actions';
+import { Skeleton } from '../ui/skeleton';
 
 export function AutomatedStrategyCard() {
   const [isAgentActive, setIsAgentActive] = useState(false);
+  const [agentAction, setAgentAction] = useState("The agent is currently paused. Activate it to begin autonomous management.");
+  const [isPending, startTransition] = useTransition();
+
+  const handleAgentToggle = (isActive: boolean) => {
+    setIsAgentActive(isActive);
+
+    if (isActive) {
+      setAgentAction("Agent is activating... Assessing market conditions...");
+      startTransition(async () => {
+        // In a real app, the agent would run its full workflow.
+        // Here, we simulate it by assessing one of the protocols.
+        const assessmentResult = await assessProtocolDetails('aqua-protocol');
+        if ('error' in assessmentResult) {
+          setAgentAction(`Error assessing protocol: ${assessmentResult.error}`);
+        } else {
+          // This is where the agent's "decision" is communicated.
+          const summary = `Agent assessment complete for Aqua Protocol. ${assessmentResult.overallAssessment} No rebalance needed at this time.`;
+          setAgentAction(summary);
+        }
+      });
+    } else {
+      setAgentAction("The agent is currently paused. Activate it to begin autonomous management.");
+    }
+  };
 
   return (
     <Card>
@@ -24,7 +50,7 @@ export function AutomatedStrategyCard() {
             <Switch 
               id="agent-active" 
               checked={isAgentActive} 
-              onCheckedChange={setIsAgentActive} 
+              onCheckedChange={handleAgentToggle} 
             />
             <Label htmlFor="agent-active" className={isAgentActive ? 'text-primary font-semibold' : ''}>
               {isAgentActive ? "Active" : "Paused"}
@@ -72,9 +98,16 @@ export function AutomatedStrategyCard() {
             <Zap className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-1" />
             <div>
                 <h4 className="font-semibold">Agent's Current Action</h4>
-                <p className="text-sm text-muted-foreground">
-                    The agent is currently monitoring Aqua Protocol due to a recent 1.2% APY increase. No rebalance is needed as your funds are already optimally placed.
-                </p>
+                {isPending ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {agentAction}
+                  </p>
+                )}
             </div>
         </div>
       </CardContent>
