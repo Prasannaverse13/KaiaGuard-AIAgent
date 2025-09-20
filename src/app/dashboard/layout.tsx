@@ -8,7 +8,6 @@ import { Header } from '@/components/layout/header';
 import { usePathname } from 'next/navigation';
 import liff from '@line/liff';
 
-// TODO: Replace with your actual LIFF ID from the LINE Developers Console
 const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID || '';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -55,8 +54,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <SidebarNav />
       </Sidebar>
       <SidebarInset>
-        {pathname !== '/chat' && <Header />}
-        <main className={pathname !== '/chat' ? "p-4 lg:p-6" : ""}>{children}</main>
+        <Header />
+        <main className="p-4 lg:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
