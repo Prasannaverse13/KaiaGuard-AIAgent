@@ -14,6 +14,8 @@ export function Header() {
   const { disconnect } = useDisconnect();
 
   const handleConnect = () => {
+    // By calling connect with the generic injected connector,
+    // wagmi should now present a choice if multiple wallets (like MetaMask and Bitget) are found.
     connect({ connector: injected() });
   };
 
