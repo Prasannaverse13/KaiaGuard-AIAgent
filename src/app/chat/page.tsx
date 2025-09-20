@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
 import { chat } from "@/app/actions";
-import type { ChatInput } from "@/ai/flows/chat";
+import type { ChatInput } from "@/ai/schemas/chat";
 
 type Message = {
   role: "user" | "model";
@@ -48,13 +48,19 @@ export default function ChatPage() {
 
       try {
         const stream = await chat(chatInput);
-        for await (const chunk of stream) {
-            setMessages(prev => {
-                const newMsgs = [...prev];
-                const lastMsg = newMsgs[newMsgs.length - 1];
-                lastMsg.content = (lastMsg.content || '') + chunk;
-                return newMsgs;
-            });
+        const reader = stream.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          setMessages(prev => {
+              const newMsgs = [...prev];
+              const lastMsg = newMsgs[newMsgs.length - 1];
+              lastMsg.content = (lastMsg.content || '') + chunk;
+              return newMsgs;
+          });
         }
       } catch (error) {
         console.error("Error during chat:", error);

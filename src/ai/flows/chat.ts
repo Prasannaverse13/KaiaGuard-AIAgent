@@ -4,31 +4,13 @@
  * @fileOverview A conversational AI agent for the KaiaGuard chatbot.
  *
  * - chat - A function that handles the conversational chat with the user.
- * - ChatInput - The input type for the chat function.
- * - ChatOutput - The return type for the chat function.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { protocols } from '@/lib/data';
+import { ChatInput, ChatInputSchema } from '@/ai/schemas/chat';
 
 // Define the structure for a single message in the history
-const HistoryMessageSchema = z.object({
-  role: z.enum(['user', 'model']),
-  parts: z.array(z.object({ text: z.string() })),
-});
-
-export const ChatInputSchema = z.object({
-  history: z.array(HistoryMessageSchema),
-  message: z.string().describe('The latest message from the user.'),
-});
-export type ChatInput = z.infer<typeof ChatInputSchema>;
-
-export const ChatOutputSchema = z.object({
-  message: z.string().describe('The response from the model.'),
-});
-export type ChatOutput = z.infer<typeof ChatOutputSchema>;
-
-// Format the protocol data into a string for the prompt context
 const protocolDataString = protocols
   .map(
     (p) =>
@@ -53,7 +35,7 @@ ${protocolDataString}
 
 Your personality is: Helpful, knowledgeable, and slightly formal. You are a guardian, after all.
 
-When a user asks for "best yields", "highest APY", or similar, analyze the provided protocol data and recommend the one with the highest APY. Also, mention its risk level as a word of caution.
+When a user asks for "best yields", "highest apy", or similar, analyze the provided protocol data and recommend the one with the highest APY. Also, mention its risk level as a word of caution.
 
 When a user asks about risks, use the data to provide a summary.
 
@@ -75,12 +57,14 @@ export async function chat(input: ChatInput): Promise<ReadableStream<string>> {
   const { stream, response } = ai.generateStream({
     model: 'googleai/gemini-2.5-flash',
     prompt: await chatPrompt(input),
+    history: input.history,
   });
 
+  // Create a new ReadableStream from the generator
   const textStream = new ReadableStream({
     async start(controller) {
       for await (const chunk of stream) {
-        controller.enqueue(chunk);
+        controller.enqueue(chunk.text);
       }
       controller.close();
     },
