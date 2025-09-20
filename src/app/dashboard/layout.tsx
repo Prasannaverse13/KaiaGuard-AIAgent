@@ -8,26 +8,29 @@ import { Header } from '@/components/layout/header';
 import { usePathname } from 'next/navigation';
 import liff from '@line/liff';
 
+// TODO: Replace with your actual LIFF ID from the LINE Developers Console
+const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID || '';
+
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Initialize LIFF
-    liff.init({ liffId: 'YOUR_LIFF_ID_HERE' }) // TODO: Replace with your actual LIFF ID
-      .then(() => {
-        console.log('LIFF initialized');
-      })
-      .catch((err: any) => {
-        console.error('LIFF initialization failed', err);
-      });
+    // Initialize LIFF only if the ID is provided
+    if (LIFF_ID) {
+      liff.init({ liffId: LIFF_ID })
+        .then(() => {
+          console.log('LIFF initialized');
+        })
+        .catch((err: any) => {
+          console.error('LIFF initialization failed', err);
+        });
+    }
 
     const preventGoBack = (event: PopStateEvent) => {
       if (window.location.pathname === '/dashboard') {
         const isConfirmed = window.confirm('Are you sure you want to leave? Your progress may not be saved.');
         if (!isConfirmed) {
           history.pushState(null, '', window.location.pathname);
-        } else {
-          // If the user confirms, we allow them to navigate away.
         }
       }
     };
