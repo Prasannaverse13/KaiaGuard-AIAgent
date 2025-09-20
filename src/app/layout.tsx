@@ -5,6 +5,21 @@ import { Toaster } from "@/components/ui/toaster"
 export const metadata: Metadata = {
   title: 'KaiaGuard | Mini Dapp',
   description: 'AI-powered stablecoin management service on the Kaia network.',
+  openGraph: {
+    title: 'KaiaGuard | Mini Dapp',
+    description: 'AI-powered stablecoin management service on the Kaia network.',
+    url: 'https://kaiaguard.example.com', // Replace with your actual domain
+    siteName: 'KaiaGuard',
+    images: [
+      {
+        url: 'https://kaiaguard.example.com/og-image.png', // Replace with your actual OG image URL
+        width: 1200,
+        height: 630,
+      },
+    ],
+    locale: 'en_US',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
