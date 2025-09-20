@@ -10,13 +10,29 @@ import { injected } from 'wagmi/connectors';
 export function Header() {
   const { address, isConnected } = useAccount();
   const { data: ensName } = useEnsName({ address });
-  const { connect } = useConnect();
+  const { connect, connectors } = useConnect();
   const { disconnect } = useDisconnect();
 
   const handleConnect = () => {
     // By calling connect with the generic injected connector,
     // wagmi should now present a choice if multiple wallets (like MetaMask and Bitget) are found.
-    connect({ connector: injected() });
+    const injectedConnectors = connectors.filter(
+      (c) => c.id === 'injected' && c.ready
+    );
+
+    if (injectedConnectors.length > 1) {
+      // If multiple injected wallets are found, wagmi's default UI will show a modal
+      // or the browser extension mechanism will handle the choice.
+      connect({ connector: injected() });
+    } else if (injectedConnectors.length === 1) {
+      // If only one, connect to it directly
+      connect({ connector: injectedConnectors[0] });
+    } else {
+      // Fallback for when no injected providers are ready, 
+      // e.g. on a browser with no wallet extensions.
+      // This will likely show a generic connection modal if configured.
+      connect({ connector: injected() });
+    }
   };
 
   const truncateAddress = (addr: string) => {
