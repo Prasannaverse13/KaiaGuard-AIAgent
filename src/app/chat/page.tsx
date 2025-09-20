@@ -1,41 +1,71 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Bot, User } from "lucide-react";
+import { useState, useRef, useEffect, useTransition } from "react";
+import { Bot, User, Loader } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
+import { chat } from "@/app/actions";
+import type { ChatInput } from "@/ai/flows/chat";
 
 type Message = {
-  role: "user" | "bot";
+  role: "user" | "model";
   content: string;
 };
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
-      role: "bot",
+      role: "model",
       content:
         "Welcome to KaiaGuard! How can I help you optimize your DeFi yield today?",
     },
   ]);
   const [input, setInput] = useState("");
+  const [isPending, startTransition] = useTransition();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const handleSendMessage = () => {
     if (input.trim() === "") return;
-
+    
     const userMessage: Message = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMessage]);
-
-    // Simulate bot response for now
-    setTimeout(() => {
-        const botMessage: Message = { role: 'bot', content: 'I am processing your request...' };
-        setMessages(prev => [...prev, botMessage]);
-    }, 500);
-
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInput("");
+
+    startTransition(async () => {
+      const chatInput: ChatInput = {
+        history: newMessages.slice(0, -1).map(msg => ({
+          role: msg.role,
+          parts: [{ text: msg.content }]
+        })),
+        message: input,
+      };
+
+      const botMessage: Message = { role: "model", content: "" };
+      setMessages(prev => [...prev, botMessage]);
+
+      try {
+        const stream = await chat(chatInput);
+        for await (const chunk of stream) {
+            setMessages(prev => {
+                const newMsgs = [...prev];
+                const lastMsg = newMsgs[newMsgs.length - 1];
+                lastMsg.content = (lastMsg.content || '') + chunk;
+                return newMsgs;
+            });
+        }
+      } catch (error) {
+        console.error("Error during chat:", error);
+         setMessages(prev => {
+            const newMsgs = [...prev];
+            const lastMsg = newMsgs[newMsgs.length - 1];
+            lastMsg.content = "Sorry, I encountered an error. Please try again.";
+            return newMsgs;
+        });
+      }
+    });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -66,20 +96,20 @@ export default function ChatPage() {
                 message.role === "user" ? "justify-end" : ""
               }`}
             >
-              {message.role === "bot" && (
+              {message.role === "model" && (
                 <div className="p-2 rounded-full bg-primary/10 border border-primary/20">
                   <Bot className="w-6 h-6 text-primary" />
                 </div>
               )}
               <div
-                className={`p-3 rounded-lg border max-w-lg ${
+                className={`p-3 rounded-lg border max-w-lg break-words ${
                   message.role === "user"
                     ? "bg-primary/10 text-right"
                     : "bg-card"
                 }`}
               >
-                <p className={`font-bold ${message.role === 'bot' ? '' : 'hidden'}`}>
-                  {message.role === "bot" ? "KaiaGuard" : "You"}
+                <p className={`font-bold ${message.role === 'model' ? '' : 'hidden'}`}>
+                  {message.role === "model" ? "KaiaGuard" : "You"}
                 </p>
                 <p>{message.content}</p>
                  {index === 0 && (
@@ -87,6 +117,12 @@ export default function ChatPage() {
                     You can ask me to find the best yields, assess protocol risks, or
                     set your investment strategy.
                   </p>
+                )}
+                 {isPending && index === messages.length - 1 && message.content === '' && (
+                    <div className="flex items-center gap-2 text-muted-foreground text-sm mt-2">
+                      <Loader className="w-4 h-4 animate-spin"/>
+                      <span>Thinking...</span>
+                    </div>
                 )}
               </div>
               {message.role === "user" && (
@@ -108,8 +144,9 @@ export default function ChatPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
+                disabled={isPending}
               />
-              <Button onClick={handleSendMessage}>Send</Button>
+              <Button onClick={handleSendMessage} disabled={isPending}>Send</Button>
             </div>
           </CardContent>
         </Card>

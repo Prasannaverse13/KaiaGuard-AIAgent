@@ -2,6 +2,7 @@
 
 import { checkSentimentAndAlert, CheckSentimentAndAlertOutput } from '@/ai/flows/sentiment-based-alerts'
 import { summarizeProtocolRisk, SummarizeProtocolRiskOutput } from '@/ai/flows/summarize-protocol-risk'
+import { chat as chatFlow, ChatInput } from '@/ai/flows/chat';
 import { protocols } from '@/lib/data'
 
 export async function getRiskSummary(protocolId: string): Promise<SummarizeProtocolRiskOutput | { error: string }> {
@@ -47,4 +48,9 @@ export async function checkForSentimentAlerts(protocolId: string): Promise<Check
     console.error(e)
     return { error: 'Failed to check for alerts.' }
   }
+}
+
+
+export async function chat(input: ChatInput) {
+  return await chatFlow(input);
 }
