@@ -1,3 +1,5 @@
+'use server';
+
 // import { MiniDapp } from '@kaia/minidapp-sdk';
 
 const dappId = 'N68c7969c8c15d9156dd6c8b2';
