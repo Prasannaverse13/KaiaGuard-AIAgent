@@ -9,13 +9,7 @@ import { injected } from "wagmi/connectors";
 const config = createConfig({
   chains: [mainnet, sepolia],
   connectors: [
-    injected({
-      target: "metaMask",
-    }),
-    injected({
-      target: "bitget",
-    }),
-    injected(),
+    injected(), // This single connector supports multiple injected wallets like MetaMask and Bitget
   ],
   transports: {
     [mainnet.id]: http(),

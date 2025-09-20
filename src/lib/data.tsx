@@ -1,5 +1,4 @@
 import { DollarSign, Zap, BarChart, ShieldCheck } from 'lucide-react';
-import type { ChartConfig } from '@/components/ui/chart';
 
 export type Protocol = {
   id: string;
@@ -69,22 +68,3 @@ export const protocols: Protocol[] = [
     currentSentimentScore: 0.9,
   },
 ];
-
-export const portfolioData = {
-  totalValue: 12345.67,
-  netApy: 15.3,
-  allocation: [
-    { name: 'Aqua Protocol', value: 4000, fill: 'hsl(var(--chart-1))' },
-    { name: 'Bolt Finance', value: 3000, fill: 'hsl(var(--chart-2))' },
-    { name: 'Terra Yield', value: 2000, fill: 'hsl(var(--chart-3))' },
-    { name: 'Stable Pool', value: 3345.67, fill: 'hsl(var(--chart-4))' },
-  ],
-};
-
-export const portfolioChartConfig = {
-  value: { label: "Value (USD)" },
-  'Aqua Protocol': { label: 'Aqua Protocol', color: 'hsl(var(--chart-1))' },
-  'Bolt Finance': { label: 'Bolt Finance', color: 'hsl(var(--chart-2))' },
-  'Terra Yield': { label: 'Terra Yield', color: 'hsl(var(--chart-3))' },
-  'Stable Pool': { label: 'Stable Pool', color: 'hsl(var(--chart-4))' },
-} satisfies ChartConfig
