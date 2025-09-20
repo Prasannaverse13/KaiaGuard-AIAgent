@@ -65,6 +65,15 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+         green: {
+          400: '#4ade80',
+        },
+        yellow: {
+          400: '#facc15',
+        },
+        red: {
+          400: '#f87171',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',

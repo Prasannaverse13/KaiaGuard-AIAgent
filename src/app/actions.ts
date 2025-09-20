@@ -1,30 +1,34 @@
 'use server'
 
 import { checkSentimentAndAlert, CheckSentimentAndAlertOutput } from '@/ai/flows/sentiment-based-alerts'
-import { summarizeProtocolRisk, SummarizeProtocolRiskOutput } from '@/ai/flows/summarize-protocol-risk'
+import { assessProtocolDetails as assessProtocolDetailsFlow, AssessProtocolDetailsOutput } from '@/ai/flows/assess-protocol-details';
 import { protocols } from '@/lib/data'
 
-export async function getRiskSummary(protocolId: string): Promise<SummarizeProtocolRiskOutput | { error: string }> {
+export async function assessProtocolDetails(protocolId: string): Promise<AssessProtocolDetailsOutput | { error: string }> {
   try {
     const protocol = protocols.find((p) => p.id === protocolId)
     if (!protocol) {
       return { error: 'Protocol not found.' }
     }
 
-    const summary = await summarizeProtocolRisk({
+    const assessment = await assessProtocolDetailsFlow({
       protocolName: protocol.name,
-      smartContractAudits: protocol.audit ? 'Audited by reputable firms.' : 'No recent audit reports found.',
       tvl: `$${protocol.tvl}M`,
-      liquidity: `$${protocol.liquidity}M available`,
+      liquidity: `$${protocol.liquidity}M`,
+      auditStatus: protocol.audit ? 'Audited' : 'Not Audited',
+      decentralizationScore: protocol.decentralizationScore,
+      financialStabilityScore: protocol.financialStabilityScore,
       historicalPerformance: protocol.historicalPerformance,
-      sentimentAnalysis: protocol.sentimentAnalysis,
+      currentSentimentScore: protocol.currentSentimentScore,
+      flaggedKeywords: protocol.flaggedKeywords.map(k => k.keyword),
     })
-    return summary
+    return assessment
   } catch (e) {
     console.error(e)
-    return { error: 'Failed to generate risk summary.' }
+    return { error: 'Failed to generate detailed assessment.' }
   }
 }
+
 
 export async function checkForSentimentAlerts(protocolId: string): Promise<CheckSentimentAndAlertOutput | { error: string }> {
   try {

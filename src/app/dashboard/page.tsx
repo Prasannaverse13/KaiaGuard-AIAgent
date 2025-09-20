@@ -1,8 +1,7 @@
 import { PortfolioOverview } from '@/components/dashboard/portfolio-overview';
 import { ProtocolList } from '@/components/dashboard/protocol-list';
-import { RiskAssessment } from '@/components/dashboard/risk-assessment';
+import { SentimentAnalysis } from '@/components/dashboard/sentiment-analysis';
 import { RiskToleranceSettings } from '@/components/dashboard/risk-tolerance-settings';
-import { SentimentAlerts } from '@/components/dashboard/sentiment-alerts';
 import { protocols } from '@/lib/data';
 
 export default function DashboardPage() {
@@ -14,8 +13,7 @@ export default function DashboardPage() {
       </div>
       <div className="lg:col-span-1 space-y-6">
         <RiskToleranceSettings />
-        <RiskAssessment protocols={protocols} />
-        <SentimentAlerts protocols={protocols} />
+        <SentimentAnalysis protocols={protocols} />
       </div>
     </div>
   );
