@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useTransition, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -10,25 +10,33 @@ import { Bot, Zap, Coins, ArrowRightLeft } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { assessProtocolDetails } from '@/app/actions';
 import { Skeleton } from '../ui/skeleton';
+import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { parseEther } from 'viem';
+import { useToast } from '@/hooks/use-toast';
+import { KAIA_GUARD_VAULT_ABI } from '@/contracts/kaiaguard-vault-abi';
+import { KAIA_GUARD_VAULT_ADDRESS } from '@/contracts/addresses';
+
 
 export function AutomatedStrategyCard() {
   const [isAgentActive, setIsAgentActive] = useState(false);
   const [agentAction, setAgentAction] = useState("The agent is currently paused. Activate it to begin autonomous management.");
-  const [isPending, startTransition] = useTransition();
+  const [isAIPending, startAITransition] = useTransition();
+  const [delegateAmount, setDelegateAmount] = useState('');
+
+  const { address } = useAccount();
+  const { toast } = useToast();
+  const { data: hash, error, isPending: isTxPending, writeContract } = useWriteContract();
 
   const handleAgentToggle = (isActive: boolean) => {
     setIsAgentActive(isActive);
 
     if (isActive) {
       setAgentAction("Agent is activating... Assessing market conditions...");
-      startTransition(async () => {
-        // In a real app, the agent would run its full workflow.
-        // Here, we simulate it by assessing one of the protocols.
+      startAITransition(async () => {
         const assessmentResult = await assessProtocolDetails('aqua-protocol');
         if ('error' in assessmentResult) {
           setAgentAction(`Error assessing protocol: ${assessmentResult.error}`);
         } else {
-          // This is where the agent's "decision" is communicated.
           const summary = `Agent assessment complete for Aqua Protocol. ${assessmentResult.overallAssessment} No rebalance needed at this time.`;
           setAgentAction(summary);
         }
@@ -37,6 +45,42 @@ export function AutomatedStrategyCard() {
       setAgentAction("The agent is currently paused. Activate it to begin autonomous management.");
     }
   };
+
+  const handleDelegate = () => {
+    if (!delegateAmount || parseFloat(delegateAmount) <= 0) {
+      toast({ variant: 'destructive', title: 'Invalid Amount', description: 'Please enter a valid amount to delegate.' });
+      return;
+    }
+    if (!address) {
+       toast({ variant: 'destructive', title: 'Wallet Not Connected', description: 'Please connect your wallet to delegate funds.' });
+      return;
+    }
+
+    // This is where the smart contract call is prepared.
+    // In a real app, you would first need to approve the Vault to spend your USDT.
+    // For this demo, we'll just call the 'delegate' function directly.
+    writeContract({
+      address: KAIA_GUARD_VAULT_ADDRESS,
+      abi: KAIA_GUARD_VAULT_ABI,
+      functionName: 'delegate',
+      args: [parseEther(delegateAmount)],
+    });
+  }
+
+  const { isLoading: isConfirming, isSuccess: isConfirmed } = useWaitForTransactionReceipt({ hash });
+  
+  useEffect(() => {
+    if (isConfirming) {
+      toast({ title: 'Transaction Submitted', description: 'Waiting for confirmation...' });
+    }
+    if (isConfirmed) {
+      toast({ title: 'Delegation Successful!', description: `${delegateAmount} USDT has been delegated to the agent.` });
+    }
+    if (error) {
+      toast({ variant: 'destructive', title: 'Transaction Failed', description: error.shortMessage || error.message });
+    }
+  }, [isConfirming, isConfirmed, error, delegateAmount, toast]);
+
 
   return (
     <Card>
@@ -66,8 +110,19 @@ export function AutomatedStrategyCard() {
             <div className="space-y-4">
                  <Label htmlFor="delegate-amount" className="font-semibold">Amount to Delegate (USDT)</Label>
                 <div className="flex gap-2">
-                    <Input id="delegate-amount" placeholder="e.g., 1000" type="number" disabled={isAgentActive} />
-                    <Button disabled={isAgentActive}>Delegate Funds</Button>
+                    <Input 
+                      id="delegate-amount" 
+                      placeholder="e.g., 1000" 
+                      type="number"
+                      value={delegateAmount}
+                      onChange={(e) => setDelegateAmount(e.target.value)}
+                      disabled={isAgentActive || isTxPending || isConfirming} />
+                    <Button 
+                      onClick={handleDelegate}
+                      disabled={isAgentActive || isTxPending || isConfirming || !delegateAmount}
+                    >
+                      {isTxPending || isConfirming ? 'Delegating...' : 'Delegate Funds'}
+                    </Button>
                 </div>
                  <p className="text-xs text-muted-foreground">The agent will only manage the funds you delegate.</p>
             </div>
@@ -98,7 +153,7 @@ export function AutomatedStrategyCard() {
             <Zap className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-1" />
             <div>
                 <h4 className="font-semibold">Agent's Current Action</h4>
-                {isPending ? (
+                {isAIPending ? (
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-5/6" />
