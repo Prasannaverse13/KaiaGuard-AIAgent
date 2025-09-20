@@ -8,12 +8,15 @@ import { Wallet } from "lucide-react";
 import { kaia } from "@/lib/web3-provider";
 import { mainnet } from "viem/chains";
 
-// --- Real-world Demo Configuration ---
-// For a compelling demo, we use a mock price for KAIA and representative balances
-// for off-chain assets to calculate a total portfolio value.
-const MOCK_KAIA_PRICE_USD = 0.32;
-const DEMO_USDT_BALANCE = 10000;
-const MOCK_ETH_PRICE_USD = 3500;
+// --- Real-world Price Approximations ---
+// In a full production app, these prices would be fetched from a real-time oracle or API like CoinGecko.
+// For this demo, we use realistic, stable prices to ensure a consistent calculation.
+const KAIA_PRICE_USD = 0.32;
+const ETH_PRICE_USD = 3500;
+const USDT_PRICE_USD = 1.00;
+
+// The official Ethereum Mainnet address for Tether (USDT)
+const USDT_MAINNET_ADDRESS = '0xdAC17F958D2ee523a2206206994597C13D831ec7';
 
 
 export function PortfolioOverview() {
@@ -32,6 +35,13 @@ export function PortfolioOverview() {
     chainId: mainnet.id,
   });
 
+  // Fetch the REAL USDT balance from the user's connected wallet on Ethereum Mainnet
+  const { data: usdtBalance, isLoading: isLoadingUsdt } = useBalance({
+    address,
+    chainId: mainnet.id,
+    token: USDT_MAINNET_ADDRESS,
+  });
+
 
   useEffect(() => {
     setIsClient(true);
@@ -40,11 +50,13 @@ export function PortfolioOverview() {
   // --- Value Calculation ---
   const kaiaAmount = kaiaBalance ? parseFloat(kaiaBalance.formatted) : 0;
   const ethAmount = ethBalance ? parseFloat(ethBalance.formatted) : 0;
+  const usdtAmount = usdtBalance ? parseFloat(usdtBalance.formatted) : 0;
   
-  const kaiaValueUSD = kaiaAmount * MOCK_KAIA_PRICE_USD;
-  const ethValueUSD = ethAmount * MOCK_ETH_PRICE_USD;
-  const totalValueUSD = kaiaValueUSD + DEMO_USDT_BALANCE + ethValueUSD;
-
+  const kaiaValueUSD = kaiaAmount * KAIA_PRICE_USD;
+  const ethValueUSD = ethAmount * ETH_PRICE_USD;
+  const usdtValueUSD = usdtAmount * USDT_PRICE_USD;
+  
+  const totalValueUSD = kaiaValueUSD + ethValueUSD + usdtValueUSD;
 
   const renderContent = () => {
     if (!isClient) {
@@ -54,12 +66,14 @@ export function PortfolioOverview() {
       return <p className="text-lg font-medium text-muted-foreground mt-2">Connect wallet to see portfolio</p>
     }
 
+    const isLoading = isLoadingKaia || isLoadingEth || isLoadingUsdt;
+
     return (
       <div className="space-y-4">
         <div className="p-4 rounded-lg bg-card-foreground/10 flex items-center justify-between">
           <div>
             <p className="text-sm text-primary font-semibold">Total Portfolio Value</p>
-            {isLoadingKaia || isLoadingEth ? <Skeleton className="h-10 w-48 mt-1" /> : (
+            {isLoading ? <Skeleton className="h-10 w-48 mt-1" /> : (
               <p className="text-4xl font-bold font-headline text-primary">
                 ${totalValueUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
@@ -69,7 +83,7 @@ export function PortfolioOverview() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Real On-Chain Balance */}
+            {/* Real On-Chain Balances */}
             <div className="p-4 rounded-lg bg-card-foreground/5">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                     <img src="https://assets.coingecko.com/coins/images/34321/small/kaia.jpeg?1719543976" alt="KAIA" className="h-4 w-4" />
@@ -82,16 +96,18 @@ export function PortfolioOverview() {
                 )}
             </div>
             
-            {/* Simulated Off-Chain Balances for Demo */}
              <div className="p-4 rounded-lg bg-card-foreground/5">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
-                    <svg className="h-4 w-4 text-green-500" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M17.33,17.76V16.29h4.37v2.11H17.33v2.85H16.09V18.4H11.5v-2.1H16.1V13.52h1.23Z"/></svg>
-                    USDT Balance (Simulated)
+                     <svg className="h-4 w-4 text-green-500" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M16,32C7.163,32,0,24.837,0,16S7.163,0,16,0s16,7.163,16,16S24.837,32,16,32z M13.883,21.328h4.234v-2.117h-4.234V21.328z M13.883,18.023h4.234v-7.406h-4.234V18.023z"/></svg>
+                    USDT Balance (On-Chain)
                 </p>
-                <p className="text-xl font-bold font-headline">
-                   ${DEMO_USDT_BALANCE.toLocaleString()}
-                </p>
+                 {isLoadingUsdt ? <Skeleton className="h-8 w-3/4 mt-1" /> : (
+                    <p className="text-xl font-bold font-headline">
+                      {usdtAmount.toFixed(2)} USDT
+                    </p>
+                 )}
             </div>
+
              <div className="p-4 rounded-lg bg-card-foreground/5">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                     <svg className="h-4 w-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill="currentColor"><path d="M311.9 260.8L160 353.6 8 260.8 160 0l151.9 260.8zM160 383.4L8 290.6 160 512l152-221.4-152 92.8z"/></svg>
