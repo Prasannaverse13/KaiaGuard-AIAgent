@@ -30,10 +30,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  env: {
-    MINI_DAPP_CLIENT_ID: process.env.MINI_DAPP_CLIENT_ID,
-    MINI_DAPP_CLIENT_SECRET: process.env.MINI_DAPP_CLIENT_SECRET,
-  },
 };
 
 export default nextConfig;
