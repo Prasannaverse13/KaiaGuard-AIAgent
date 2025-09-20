@@ -87,7 +87,7 @@ export function PortfolioOverview() {
             </div>
              <div className="p-4 rounded-lg bg-card-foreground/5 opacity-60">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
-                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22.5L12 15.5M12 22.5L5.5 12.5L12 15.5L12 22.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 22.5L18.5 12.5L12 15.5L12 22.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 1.5L5.5 12.5L12 15.5L18.5 12.5L12 1.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22.5L12 15.5M12 22.5L5.5 12.5L12 15.5L12 22.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"></path><path d="M12 22.5L18.5 12.5L12 15.5L12 22.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"></path><path d="M12 1.5L5.5 12.5L12 15.5L18.5 12.5L12 1.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"></path></svg>
                     ETH Balance (Simulated)
                 </p>
                  <p className="text-2xl font-bold font-headline">
