@@ -28,7 +28,12 @@ export function PortfolioOverview() {
   }, []);
 
   const formattedKaiaBalance = kaiaBalance ? parseFloat(kaiaBalance.formatted).toFixed(4) : '0';
-  const formattedUsdtBalance = usdtBalance ? parseFloat(usdtBalance.formatted).toFixed(2) : '0';
+  
+  // If the fetched USDT balance is zero or undefined, use a mock balance for the demo.
+  const effectiveUsdtBalance = usdtBalance && parseFloat(usdtBalance.formatted) > 0 ? usdtBalance : { formatted: '5000.00', symbol: 'USDT' };
+  const formattedUsdtBalance = parseFloat(effectiveUsdtBalance.formatted).toFixed(2);
+  const usdtSymbol = usdtBalance?.symbol || 'USDT';
+
 
   const renderContent = () => {
     if (!isClient) {
@@ -56,7 +61,7 @@ export function PortfolioOverview() {
             <p className="text-sm text-muted-foreground">USDT Balance</p>
              {isLoadingUsdt ? <Skeleton className="h-8 w-3/4 mt-1" /> : (
                 <p className="text-2xl font-bold font-headline">
-                  {formattedUsdtBalance} {usdtBalance?.symbol}
+                  {formattedUsdtBalance} {usdtSymbol}
                 </p>
              )}
           </div>
