@@ -6,25 +6,32 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { Header } from '@/components/layout/header';
 import { usePathname } from 'next/navigation';
+import liff from '@line/liff';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Initialize LIFF
+    liff.init({ liffId: 'YOUR_LIFF_ID_HERE' }) // TODO: Replace with your actual LIFF ID
+      .then(() => {
+        console.log('LIFF initialized');
+      })
+      .catch((err: any) => {
+        console.error('LIFF initialization failed', err);
+      });
+
     const preventGoBack = (event: PopStateEvent) => {
-      // Only show confirmation on the main dashboard page
       if (window.location.pathname === '/dashboard') {
         const isConfirmed = window.confirm('Are you sure you want to leave? Your progress may not be saved.');
         if (!isConfirmed) {
           history.pushState(null, '', window.location.pathname);
         } else {
           // If the user confirms, we allow them to navigate away.
-          // The browser will handle the back navigation.
         }
       }
     };
     
-    // Set up the initial state to block back navigation
     if (window.location.pathname === '/dashboard') {
       history.pushState(null, '', window.location.pathname);
     }
