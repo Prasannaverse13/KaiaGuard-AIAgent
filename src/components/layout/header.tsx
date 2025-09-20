@@ -1,16 +1,22 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Wallet, LogOut, ChevronDown } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect } from 'wagmi';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function Header() {
   const { address, isConnected } = useAccount();
   const { connect, connectors } = useConnect();
   const { disconnect } = useDisconnect();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleConnect = () => {
     // Find the injected connector (MetaMask, Bitget, etc.)
@@ -21,7 +27,6 @@ export function Header() {
       connect({ connector: injectedConnector });
     } else {
         // Fallback for when no injected connector is found
-        // This will usually open a modal if more connectors are configured (e.g. WalletConnect)
         connect();
     }
   };
@@ -33,6 +38,18 @@ export function Header() {
   const truncateAddress = (addr: string) => {
     if (!addr) return '';
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+  }
+
+  if (!isClient) {
+    return (
+       <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
+        <div className="flex items-center gap-2">
+          <SidebarTrigger className="md:hidden" />
+          <h1 className="text-lg font-headline font-semibold">Dashboard</h1>
+        </div>
+        <Skeleton className="h-10 w-48" />
+      </header>
+    );
   }
 
   return (
