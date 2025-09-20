@@ -3,6 +3,30 @@
 // This ABI tells ethers.js/viem how to interact with the smart contract functions.
 
 export const KAIA_GUARD_VAULT_ABI = [
+  // --- Events ---
+  // These are crucial for off-chain services like Dune Analytics to track activity.
+  {
+    "name": "FundsDelegated",
+    "type": "event",
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "user", "type": "address" },
+      { "indexed": false, "name": "amount", "type": "uint256" },
+      { "indexed": false, "name": "timestamp", "type": "uint256" }
+    ]
+  },
+  {
+    "name": "FundsWithdrawn",
+    "type": "event",
+    "anonymous": false,
+    "inputs": [
+      { "indexed": true, "name": "user", "type": "address" },
+      { "indexed": false, "name": "amount", "type": "uint256" },
+      { "indexed": false, "name": "timestamp", "type": "uint256" }
+    ]
+  },
+
+  // --- Functions ---
   {
     "constant": false,
     "inputs": [
