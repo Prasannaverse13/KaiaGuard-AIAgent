@@ -26,23 +26,26 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         });
     }
 
-    const preventGoBack = (event: PopStateEvent) => {
-      if (window.location.pathname === '/dashboard') {
+    const handlePopState = (event: PopStateEvent) => {
+      // Prevent going back only on specific chat/interaction paths within the mini-dapp
+      if (pathname.startsWith('/chat')) {
         const isConfirmed = window.confirm('Are you sure you want to leave? Your progress may not be saved.');
         if (!isConfirmed) {
-          history.pushState(null, '', window.location.pathname);
+          // Stay on the current page
+          history.pushState(null, '', pathname);
+        } else {
+           // Allow back navigation if confirmed
+           history.back();
         }
       }
     };
     
-    if (window.location.pathname === '/dashboard') {
-      history.pushState(null, '', window.location.pathname);
-    }
+    // Add the event listener when the component mounts
+    window.addEventListener('popstate', handlePopState);
 
-    window.addEventListener('popstate', preventGoBack);
-
+    // Clean up the event listener when the component unmounts
     return () => {
-      window.removeEventListener('popstate', preventGoBack);
+      window.removeEventListener('popstate', handlePopState);
     };
   }, [pathname]);
 
@@ -52,8 +55,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <SidebarNav />
       </Sidebar>
       <SidebarInset>
-        <Header />
-        <main className="p-4 lg:p-6">{children}</main>
+        {pathname !== '/chat' && <Header />}
+        <main className={pathname !== '/chat' ? "p-4 lg:p-6" : ""}>{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -11,10 +11,15 @@ import {
 import {
   LayoutDashboard,
   Bot,
+  MessageCircle,
 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
 
 export function SidebarNav() {
+  const pathname = usePathname();
+
   return (
     <>
       <SidebarHeader className="p-4">
@@ -30,12 +35,24 @@ export function SidebarNav() {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={true}
+              isActive={pathname === '/dashboard'}
               tooltip="Dashboard"
             >
               <Link href="/dashboard">
                 <LayoutDashboard />
                 <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/chat'}
+              tooltip="Chat"
+            >
+              <Link href="/chat">
+                <MessageCircle />
+                <span>Chat</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
