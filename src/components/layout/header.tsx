@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Wallet, LogOut, ChevronDown } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useEnsName } from 'wagmi';
-import { injected } from 'wagmi/connectors'
 
 export function Header() {
   const { address, isConnected } = useAccount();
@@ -14,7 +13,7 @@ export function Header() {
   const { disconnect } = useDisconnect();
 
   const handleConnect = () => {
-    connect({ connector: injected() });
+    connect();
   };
 
   const truncateAddress = (addr: string) => {
