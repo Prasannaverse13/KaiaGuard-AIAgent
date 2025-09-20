@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider, createConfig, http } from "wagmi";
 import { injected } from "wagmi/connectors";
 import { Chain } from "viem";
+import { mainnet } from "viem/chains";
 
 export const kaia = {
   id: 8217,
@@ -33,7 +34,7 @@ export const baobab = {
 
 
 const config = createConfig({
-  chains: [kaia, baobab],
+  chains: [kaia, baobab, mainnet],
   connectors: [
     injected({
       multiInjectedProviderDiscovery: true,
@@ -42,6 +43,7 @@ const config = createConfig({
   transports: {
     [kaia.id]: http(),
     [baobab.id]: http(),
+    [mainnet.id]: http(),
   },
 });
 

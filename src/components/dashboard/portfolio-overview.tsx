@@ -1,5 +1,3 @@
-
-
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,13 +6,13 @@ import { Skeleton } from "../ui/skeleton";
 import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
 import { kaia } from "@/lib/web3-provider";
+import { mainnet } from "viem/chains";
 
 // --- Real-world Demo Configuration ---
 // For a compelling demo, we use a mock price for KAIA and representative balances
 // for off-chain assets to calculate a total portfolio value.
 const MOCK_KAIA_PRICE_USD = 0.32;
 const DEMO_USDT_BALANCE = 10000;
-const DEMO_ETH_BALANCE = 2.5;
 const MOCK_ETH_PRICE_USD = 3500;
 
 
@@ -28,14 +26,23 @@ export function PortfolioOverview() {
     chainId: kaia.id,
   });
 
+  // Fetch the REAL native ETH balance from the user's connected wallet
+  const { data: ethBalance, isLoading: isLoadingEth } = useBalance({ 
+    address,
+    chainId: mainnet.id,
+  });
+
+
   useEffect(() => {
     setIsClient(true);
   }, []);
 
   // --- Value Calculation ---
   const kaiaAmount = kaiaBalance ? parseFloat(kaiaBalance.formatted) : 0;
+  const ethAmount = ethBalance ? parseFloat(ethBalance.formatted) : 0;
+  
   const kaiaValueUSD = kaiaAmount * MOCK_KAIA_PRICE_USD;
-  const ethValueUSD = DEMO_ETH_BALANCE * MOCK_ETH_PRICE_USD;
+  const ethValueUSD = ethAmount * MOCK_ETH_PRICE_USD;
   const totalValueUSD = kaiaValueUSD + DEMO_USDT_BALANCE + ethValueUSD;
 
 
@@ -52,7 +59,7 @@ export function PortfolioOverview() {
         <div className="p-4 rounded-lg bg-card-foreground/10 flex items-center justify-between">
           <div>
             <p className="text-sm text-primary font-semibold">Total Portfolio Value</p>
-            {isLoadingKaia ? <Skeleton className="h-10 w-48 mt-1" /> : (
+            {isLoadingKaia || isLoadingEth ? <Skeleton className="h-10 w-48 mt-1" /> : (
               <p className="text-4xl font-bold font-headline text-primary">
                 ${totalValueUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
@@ -78,7 +85,7 @@ export function PortfolioOverview() {
             {/* Simulated Off-Chain Balances for Demo */}
              <div className="p-4 rounded-lg bg-card-foreground/5">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
-                    <svg className="h-4 w-4 text-green-500" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M16,32A16,16,0,1,1,32,16,16,16,0,0,1,16,32ZM16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Z"/><path d="M17.33,17.76V16.29h4.37v2.11H17.33v2.85H16.09V18.4H11.5v-2.1H16.1V13.52h1.23Z"/></svg>
+                    <svg className="h-4 w-4 text-green-500" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M17.33,17.76V16.29h4.37v2.11H17.33v2.85H16.09V18.4H11.5v-2.1H16.1V13.52h1.23Z"/></svg>
                     USDT Balance (Simulated)
                 </p>
                 <p className="text-xl font-bold font-headline">
@@ -88,11 +95,13 @@ export function PortfolioOverview() {
              <div className="p-4 rounded-lg bg-card-foreground/5">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                     <svg className="h-4 w-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill="currentColor"><path d="M311.9 260.8L160 353.6 8 260.8 160 0l151.9 260.8zM160 383.4L8 290.6 160 512l152-221.4-152 92.8z"/></svg>
-                    ETH Balance (Simulated)
+                    ETH Balance (On-Chain)
                 </p>
-                 <p className="text-xl font-bold font-headline">
-                   {DEMO_ETH_BALANCE.toFixed(2)} ETH
-                </p>
+                 {isLoadingEth ? <Skeleton className="h-8 w-3/4 mt-1" /> : (
+                    <p className="text-xl font-bold font-headline">
+                    {ethAmount.toFixed(4)} ETH
+                    </p>
+                 )}
             </div>
         </div>
       </div>
