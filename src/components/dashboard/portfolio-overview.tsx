@@ -9,15 +9,20 @@ import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
 import { kaia } from "@/lib/web3-provider";
 
-// For demo purposes, we'll use a stable mock price for KAIA to calculate total value.
+// --- Real-world Demo Configuration ---
+// For a compelling demo, we use a mock price for KAIA and representative balances
+// for off-chain assets to calculate a total portfolio value.
 const MOCK_KAIA_PRICE_USD = 0.32;
+const DEMO_USDT_BALANCE = 10000;
+const DEMO_ETH_BALANCE = 2.5;
+const MOCK_ETH_PRICE_USD = 3500;
 
 
 export function PortfolioOverview() {
   const { address, isConnected } = useAccount();
   const [isClient, setIsClient] = useState(false);
 
-  // Fetch native Kaia balance
+  // Fetch the REAL native Kaia balance from the user's connected wallet
   const { data: kaiaBalance, isLoading: isLoadingKaia } = useBalance({ 
     address,
     chainId: kaia.id,
@@ -27,8 +32,11 @@ export function PortfolioOverview() {
     setIsClient(true);
   }, []);
 
+  // --- Value Calculation ---
   const kaiaAmount = kaiaBalance ? parseFloat(kaiaBalance.formatted) : 0;
-  const totalValueUSD = kaiaAmount * MOCK_KAIA_PRICE_USD;
+  const kaiaValueUSD = kaiaAmount * MOCK_KAIA_PRICE_USD;
+  const ethValueUSD = DEMO_ETH_BALANCE * MOCK_ETH_PRICE_USD;
+  const totalValueUSD = kaiaValueUSD + DEMO_USDT_BALANCE + ethValueUSD;
 
 
   const renderContent = () => {
@@ -53,16 +61,39 @@ export function PortfolioOverview() {
           <Wallet className="h-12 w-12 text-primary/50" />
         </div>
 
-        <div className="p-4 rounded-lg bg-card-foreground/5">
-            <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <img src="https://assets.coingecko.com/coins/images/34321/small/kaia.jpeg?1719543976" alt="KAIA" className="h-4 w-4" />
-                Native KAIA Balance (On-Chain)
-            </p>
-            {isLoadingKaia ? <Skeleton className="h-8 w-3/4 mt-1" /> : (
-                <p className="text-2xl font-bold font-headline">
-                {kaiaAmount.toFixed(4)} {kaiaBalance?.symbol}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Real On-Chain Balance */}
+            <div className="p-4 rounded-lg bg-card-foreground/5">
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                    <img src="https://assets.coingecko.com/coins/images/34321/small/kaia.jpeg?1719543976" alt="KAIA" className="h-4 w-4" />
+                    Native KAIA Balance (On-Chain)
                 </p>
-            )}
+                {isLoadingKaia ? <Skeleton className="h-8 w-3/4 mt-1" /> : (
+                    <p className="text-xl font-bold font-headline">
+                    {kaiaAmount.toFixed(4)} {kaiaBalance?.symbol}
+                    </p>
+                )}
+            </div>
+            
+            {/* Simulated Off-Chain Balances for Demo */}
+             <div className="p-4 rounded-lg bg-card-foreground/5">
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                    <svg className="h-4 w-4 text-green-500" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M16,32A16,16,0,1,1,32,16,16,16,0,0,1,16,32ZM16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Z"/><path d="M17.33,17.76V16.29h4.37v2.11H17.33v2.85H16.09V18.4H11.5v-2.1H16.1V13.52h1.23Z"/></svg>
+                    USDT Balance (Simulated)
+                </p>
+                <p className="text-xl font-bold font-headline">
+                   ${DEMO_USDT_BALANCE.toLocaleString()}
+                </p>
+            </div>
+             <div className="p-4 rounded-lg bg-card-foreground/5">
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                    <svg className="h-4 w-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill="currentColor"><path d="M311.9 260.8L160 353.6 8 260.8 160 0l151.9 260.8zM160 383.4L8 290.6 160 512l152-221.4-152 92.8z"/></svg>
+                    ETH Balance (Simulated)
+                </p>
+                 <p className="text-xl font-bold font-headline">
+                   {DEMO_ETH_BALANCE.toFixed(2)} ETH
+                </p>
+            </div>
         </div>
       </div>
     );
