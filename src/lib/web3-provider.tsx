@@ -2,10 +2,14 @@
 
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { WagmiProvider, createConfig, http } from "wagmi";
-import { injected } from "wagmi/connectors";
+import { WagmiProvider } from "wagmi";
 import { Chain } from "viem";
 import { mainnet } from "viem/chains";
+import {
+  RainbowKitProvider,
+  getDefaultConfig,
+  darkTheme,
+} from '@rainbow-me/rainbowkit';
 
 export const kaia = {
   id: 8217,
@@ -33,18 +37,11 @@ export const baobab = {
 } as const satisfies Chain;
 
 
-const config = createConfig({
+const config = getDefaultConfig({
+  appName: 'KaiaGuard',
+  projectId: 'YOUR_PROJECT_ID', // IMPORTANT: Replace with your actual projectId
   chains: [kaia, baobab, mainnet],
-  connectors: [
-    injected({
-      multiInjectedProviderDiscovery: true,
-    }),
-  ],
-  transports: {
-    [kaia.id]: http(),
-    [baobab.id]: http(),
-    [mainnet.id]: http(),
-  },
+  ssr: true,
 });
 
 const queryClient = new QueryClient();
@@ -52,7 +49,17 @@ const queryClient = new QueryClient();
 export function Web3Provider({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider
+          theme={darkTheme({
+            accentColor: 'hsl(var(--accent))',
+            accentColorForeground: 'hsl(var(--accent-foreground))',
+            borderRadius: 'medium',
+          })}
+        >
+          {children}
+        </RainbowKitProvider>
+      </QueryClientProvider>
     </WagmiProvider>
   );
 }
