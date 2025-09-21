@@ -178,12 +178,11 @@ const connectors = connectorsForWallets(
 const wagmiConfig = createConfig({
   connectors,
   chains,
-  ssr: true, 
+  ssr: false, 
 });
 
-const queryClient = new QueryClient();
-
 export function Web3Provider({ children }: { children: React.ReactNode }) {
+    const [queryClient] = React.useState(() => new QueryClient());
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
