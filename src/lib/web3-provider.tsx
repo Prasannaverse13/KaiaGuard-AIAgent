@@ -16,7 +16,7 @@ import {
   oneInchWallet,
   argentWallet,
   backpackWallet,
-  beraSigWallet,
+  berasigWallet,
   bestWallet,
   binanceWallet,
   bitgetWallet,
@@ -43,7 +43,6 @@ import {
   ledgerWallet,
   magicEdenWallet,
   mewWallet,
-  novaWallet,
   okxWallet,
   omniWallet,
   oneKeyWallet,
@@ -66,7 +65,6 @@ import {
   zilPayWallet,
   wigwamWallet,
 } from '@rainbow-me/rainbowkit/wallets';
-import { compassWallet } from '@rainbow-me/rainbowkit/compassWallet';
 import { createConfig, WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Chain } from "viem";
@@ -130,7 +128,7 @@ const connectors = connectorsForWallets(
         rabbyWallet,
         oneInchWallet,
         backpackWallet,
-        beraSigWallet,
+        berasigWallet,
         bestWallet,
         binanceWallet,
         bifrostWallet,
@@ -139,7 +137,6 @@ const connectors = connectorsForWallets(
         bloomWallet,
         bybitWallet,
         coin98Wallet,
-        compassWallet,
         coreWallet,
         dawnWallet,
         enkryptWallet,
@@ -153,7 +150,6 @@ const connectors = connectorsForWallets(
         kresusWallet,
         magicEdenWallet,
         mewWallet,
-        novaWallet,
         omniWallet,
         oneKeyWallet,
         paraSwapWallet,
