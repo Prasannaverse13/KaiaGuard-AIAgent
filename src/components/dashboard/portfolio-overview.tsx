@@ -44,7 +44,7 @@ export function PortfolioOverview() {
 
   const { data: ethBalance, isLoading: isLoadingEth } = useBalance({
     address,
-    // By not specifying a chainId, useBalance defaults to the currently connected chain
+    // By not specifying a chainId, useBalance defaults to the native asset of the currently connected chain
     enabled: isConnected && !!address,
   });
 
