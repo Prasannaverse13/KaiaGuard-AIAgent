@@ -72,7 +72,7 @@ import { useMounted } from "@/hooks/use-mounted";
 import { kaia, baobab } from "@/lib/chains";
 
 
-const projectId = 'YOUR_PROJECT_ID'; // Replace with your WalletConnect Project ID
+const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || '';
 const chains = [kaia, baobab, mainnet] as const;
 
 const connectors = connectorsForWallets(
