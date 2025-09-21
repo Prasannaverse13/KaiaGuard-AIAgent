@@ -47,7 +47,7 @@ import {
   oneKeyWallet,
   paraSwapWallet,
   phantomWallet,
-  rabbyWallet,
+rabbyWallet,
   ramperWallet,
   roninWallet,
   safeheronWallet,
@@ -68,6 +68,7 @@ import { createConfig, WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Chain } from "viem";
 import { mainnet } from "viem/chains";
+import { useMounted } from "@/hooks/use-mounted";
 
 
 export const kaia = {
@@ -178,18 +179,21 @@ const connectors = connectorsForWallets(
 const wagmiConfig = createConfig({
   connectors,
   chains,
-  ssr: false, 
+  ssr: true,
 });
 
+const queryClient = new QueryClient();
+
 export function Web3Provider({ children }: { children: React.ReactNode }) {
-    const [queryClient] = React.useState(() => new QueryClient());
-  return (
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider>
-          {children}
-        </RainbowKitProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
-  );
+    const isMounted = useMounted();
+
+    return (
+        <WagmiProvider config={wagmiConfig}>
+        <QueryClientProvider client={queryClient}>
+            <RainbowKitProvider>
+            {isMounted && children}
+            </RainbowKitProvider>
+        </QueryClientProvider>
+        </WagmiProvider>
+    );
 }
