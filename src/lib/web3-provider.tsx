@@ -1,8 +1,12 @@
 "use client";
 
 import * as React from "react";
+import {
+  RainbowKitProvider,
+  getDefaultConfig,
+} from '@rainbow-me/rainbowkit';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { WagmiProvider, createConfig, http } from "wagmi";
+import { WagmiProvider } from "wagmi";
 import { Chain } from "viem";
 import { mainnet } from "viem/chains";
 
@@ -32,13 +36,11 @@ export const baobab = {
 } as const satisfies Chain;
 
 
-const config = createConfig({
+const config = getDefaultConfig({
+  appName: 'KaiaGuard',
+  projectId: 'YOUR_PROJECT_ID', // Replace with your WalletConnect Project ID
   chains: [kaia, baobab, mainnet],
-  transports: {
-    [kaia.id]: http(),
-    [baobab.id]: http(),
-    [mainnet.id]: http(),
-  },
+  ssr: true, 
 });
 
 const queryClient = new QueryClient();
@@ -47,7 +49,9 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        {children}
+        <RainbowKitProvider>
+          {children}
+        </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
   );
