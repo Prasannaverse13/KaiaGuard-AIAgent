@@ -2,14 +2,9 @@
 
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { WagmiProvider } from "wagmi";
+import { WagmiProvider, createConfig, http } from "wagmi";
 import { Chain } from "viem";
 import { mainnet } from "viem/chains";
-import {
-  RainbowKitProvider,
-  getDefaultConfig,
-  darkTheme,
-} from '@rainbow-me/rainbowkit';
 
 export const kaia = {
   id: 8217,
@@ -37,11 +32,13 @@ export const baobab = {
 } as const satisfies Chain;
 
 
-const config = getDefaultConfig({
-  appName: 'KaiaGuard',
-  projectId: 'YOUR_PROJECT_ID', // IMPORTANT: Replace with your actual projectId
+const config = createConfig({
   chains: [kaia, baobab, mainnet],
-  ssr: true,
+  transports: {
+    [kaia.id]: http(),
+    [baobab.id]: http(),
+    [mainnet.id]: http(),
+  },
 });
 
 const queryClient = new QueryClient();
@@ -50,15 +47,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider
-          theme={darkTheme({
-            accentColor: 'hsl(var(--accent))',
-            accentColorForeground: 'hsl(var(--accent-foreground))',
-            borderRadius: 'medium',
-          })}
-        >
-          {children}
-        </RainbowKitProvider>
+        {children}
       </QueryClientProvider>
     </WagmiProvider>
   );

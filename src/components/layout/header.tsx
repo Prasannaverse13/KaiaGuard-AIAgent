@@ -3,12 +3,16 @@
 import React, { useState, useEffect } from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAccount } from 'wagmi';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import liff from '@line/liff';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { useConnect, useDisconnect } from 'wagmi';
+import { injected } from 'wagmi/connectors'
 
 export function Header() {
-  const { isConnected } = useAccount();
+  const { address, isConnected } = useAccount();
+  const { connect } = useConnect();
+  const { disconnect } = useDisconnect();
   const [isClient, setIsClient] = useState(false);
   const [isInLiff, setIsInLiff] = useState(false);
 
@@ -19,8 +23,20 @@ export function Header() {
     }
   }, []);
 
+  const WalletButton = () => {
+    if (isConnected) {
+      return (
+        <Button onClick={() => disconnect()}>
+          {`${address?.slice(0, 6)}...${address?.slice(-4)}`}
+        </Button>
+      );
+    }
+    return <Button onClick={() => connect({ connector: injected() })}>Connect Wallet</Button>;
+  };
+  
   // Hide the entire wallet connect UI when in the LIFF client
   const shouldShowWalletUI = !isInLiff;
+
 
   if (!isClient) {
     return (
@@ -40,13 +56,7 @@ export function Header() {
         <SidebarTrigger className="md:hidden" />
         <h1 className="text-lg font-headline font-semibold">Dashboard</h1>
       </div>
-      {shouldShowWalletUI && (
-        <ConnectButton
-          accountStatus="address"
-          chainStatus="icon"
-          showBalance={false}
-        />
-      )}
+      {shouldShowWalletUI && <WalletButton />}
     </header>
   );
 }
