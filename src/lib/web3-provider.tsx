@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   RainbowKitProvider,
-  getDefaultWallets,
   connectorsForWallets,
 } from '@rainbow-me/rainbowkit';
 import {
@@ -176,7 +175,7 @@ const connectors = connectorsForWallets(
 );
 
 
-const config = createConfig({
+const wagmiConfig = createConfig({
   connectors,
   chains,
   ssr: true, 
@@ -186,7 +185,7 @@ const queryClient = new QueryClient();
 
 export function Web3Provider({ children }: { children: React.ReactNode }) {
   return (
-    <WagmiProvider config={config}>
+    <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider>
           {children}
