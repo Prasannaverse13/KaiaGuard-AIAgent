@@ -9,12 +9,12 @@ import { usePathname } from 'next/navigation';
 import liff from '@line/liff';
 import { useAccount } from 'wagmi';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { Bot, Shield } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID || '';
 
-function WalletGate() {
+const WalletGate = () => {
     const { isConnecting } = useAccount();
     
     return (
