@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import liff from '@line/liff';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
 
 
 export function Header() {
@@ -40,7 +39,6 @@ export function Header() {
         <SidebarTrigger className="md:hidden" />
         <h1 className="text-lg font-headline font-semibold">Dashboard</h1>
       </div>
-      {shouldShowWalletUI && <ConnectButton />}
     </header>
   );
 }
