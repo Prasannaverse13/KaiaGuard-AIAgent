@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import './globals.css';
+import '@rainbow-me/rainbowkit/styles.css';
 import { Toaster } from "@/components/ui/toaster"
 import { Web3Provider } from '@/lib/web3-provider';
 

@@ -4,14 +4,14 @@ import React, { useState, useEffect } from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import liff from '@line/liff';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useAccount } from 'wagmi';
-import { Button } from '../ui/button';
 
 
 export function Header() {
   const [isClient, setIsClient] = useState(false);
   const [isInLiff, setIsInLiff] = useState(false);
-  const { address, isConnected } = useAccount();
+  const { isConnected } = useAccount();
 
   useEffect(() => {
     setIsClient(true);
@@ -44,13 +44,7 @@ export function Header() {
       </div>
        {shouldShowWalletUI && (
         <div>
-            {isConnected ? (
-                <Button variant="outline">
-                    {address?.slice(0, 6)}...{address?.slice(-4)}
-                </Button>
-            ) : (
-                <Button>Connect Wallet</Button>
-            )}
+           <ConnectButton />
         </div>
       )}
     </header>
