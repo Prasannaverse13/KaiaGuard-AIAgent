@@ -28,6 +28,7 @@ export function PortfolioOverview() {
   const { data: kaiaBalance, isLoading: isLoadingKaia } = useBalance({ 
     address,
     chainId: kaia.id,
+    enabled: !!address, // <-- FIX: Only enable query when address is available
   });
 
   useEffect(() => {
