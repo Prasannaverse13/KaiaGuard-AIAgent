@@ -2,8 +2,6 @@ import type {Metadata} from 'next';
 import './globals.css';
 import '@rainbow-me/rainbowkit/styles.css';
 import { Toaster } from "@/components/ui/toaster"
-import { Web3Provider } from '@/components/layout/web3-provider';
-
 
 export const metadata: Metadata = {
   title: 'KaiaGuard | Mini Dapp',
@@ -39,10 +37,8 @@ export default function RootLayout({
         <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charSet="utf-8"></script>
       </head>
       <body className="font-body antialiased">
-        <Web3Provider>
-          {children}
-          <Toaster />
-        </Web3Provider>
+        {children}
+        <Toaster />
       </body>
     </html>
   );

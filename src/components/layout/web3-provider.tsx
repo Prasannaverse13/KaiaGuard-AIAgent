@@ -64,10 +64,11 @@ import {
   zilPayWallet,
   wigwamWallet,
 } from '@rainbow-me/rainbowkit/wallets';
-import { createConfig, WagmiProvider } from "wagmi";
+import { createConfig, WagmiProvider, http } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Chain } from "viem";
 import { mainnet } from "viem/chains";
+import { useMounted } from "@/hooks/use-mounted";
 
 
 export const kaia = {
@@ -149,9 +150,12 @@ const connectors = connectorsForWallets(
         kresusWallet,
         magicEdenWallet,
         mewWallet,
+        okxWallet,
         omniWallet,
         oneKeyWallet,
         paraSwapWallet,
+        phantomWallet,
+        rabbyWallet,
         ramperWallet,
         roninWallet,
         safeheronWallet,
@@ -159,6 +163,7 @@ const connectors = connectorsForWallets(
         talismanWallet,
         tokenaryWallet,
         tokenPocketWallet,
+        trustWallet,
         uniswapWallet,
         valoraWallet,
         xdefiWallet,
@@ -179,19 +184,23 @@ const wagmiConfig = createConfig({
   connectors,
   chains,
   ssr: true,
+  transports: {
+    [kaia.id]: http(),
+    [baobab.id]: http(),
+    [mainnet.id]: http(),
+  }
 });
 
 const queryClient = new QueryClient();
 
 export function Web3Provider({ children }: { children: React.ReactNode }) {
-    const [mounted, setMounted] = React.useState(false);
-    React.useEffect(() => setMounted(true), []);
+    const isMounted = useMounted();
 
     return (
         <WagmiProvider config={wagmiConfig}>
         <QueryClientProvider client={queryClient}>
             <RainbowKitProvider>
-            {mounted && children}
+            {isMounted && children}
             </RainbowKitProvider>
         </QueryClientProvider>
         </WagmiProvider>
