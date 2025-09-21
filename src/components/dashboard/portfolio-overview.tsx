@@ -5,7 +5,7 @@ import { useAccount, useBalance } from "wagmi";
 import { Skeleton } from "../ui/skeleton";
 import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
-import { kaia, baobab } from "@/lib/web3-provider";
+import { kaia } from "@/lib/chains";
 import { mainnet } from "viem/chains";
 
 // --- Token Addresses ---
@@ -39,20 +39,20 @@ export function PortfolioOverview() {
   const { data: kaiaBalance, isLoading: isLoadingKaia } = useBalance({ 
     address,
     chainId: kaia.id,
-    enabled: isConnected,
+    enabled: isConnected && !!address,
   });
 
   const { data: ethBalance, isLoading: isLoadingEth } = useBalance({
     address,
     chainId: mainnet.id,
-    enabled: isConnected,
+    enabled: isConnected && !!address,
   });
   
   const { data: usdtBalance, isLoading: isLoadingUsdt } = useBalance({
     address,
     chainId: mainnet.id,
     token: USDT_MAINNET_ADDRESS,
-    enabled: isConnected,
+    enabled: isConnected && !!address,
   });
 
 
