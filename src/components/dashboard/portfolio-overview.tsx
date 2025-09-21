@@ -36,7 +36,7 @@ export function PortfolioOverview() {
   }, []);
 
   // --- Balance Fetching ---
-  const { data: kaiaBalance, isLoading: isLoadingKaia } = useBalance({ 
+  const { data: kaiaBalance, isLoading: isLoadingKaia } = useBalance({
     address,
     chainId: kaia.id,
     enabled: isConnected && !!address,
@@ -44,10 +44,10 @@ export function PortfolioOverview() {
 
   const { data: ethBalance, isLoading: isLoadingEth } = useBalance({
     address,
-    chainId: mainnet.id,
+    // By not specifying a chainId, useBalance defaults to the currently connected chain
     enabled: isConnected && !!address,
   });
-  
+
   const { data: usdtBalance, isLoading: isLoadingUsdt } = useBalance({
     address,
     chainId: mainnet.id,
@@ -60,11 +60,11 @@ export function PortfolioOverview() {
   const kaiaAmount = kaiaBalance ? parseFloat(kaiaBalance.formatted) : 0;
   const ethAmount = ethBalance ? parseFloat(ethBalance.formatted) : 0;
   const usdtAmount = usdtBalance ? parseFloat(usdtBalance.formatted) : 0;
-  
+
   const kaiaValueUSD = kaiaAmount * prices.kaia;
   const ethValueUSD = ethAmount * prices.eth;
   const usdtValueUSD = usdtAmount * prices.usdt;
-  
+
   const totalValueUSD = kaiaValueUSD + ethValueUSD + usdtValueUSD;
   const isLoadingTotal = isLoadingKaia || isLoadingEth || isLoadingUsdt;
 
@@ -104,11 +104,11 @@ export function PortfolioOverview() {
                     </p>
                 )}
             </div>
-            
+
              <div className="p-4 rounded-lg bg-card-foreground/5">
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                      <svg className="h-4 w-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill="currentColor"><path d="M311.9 260.8L160 353.6 8 260.8 160 0l151.9 260.8zM160 383.4L8 290.6 160 512l152-221.4-152 92.8z"/></svg>
-                    ETH Balance (Mainnet)
+                    ETH Balance (Connected Chain)
                 </p>
                 {isLoadingEth ? <Skeleton className="h-8 w-3/4 mt-1" /> : (
                   <p className="text-xl font-bold font-headline">
