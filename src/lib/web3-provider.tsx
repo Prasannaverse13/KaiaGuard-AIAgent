@@ -3,12 +3,17 @@
 import * as React from "react";
 import {
   RainbowKitProvider,
-  getDefaultConfig,
+  getDefaultWallets,
+  connectorsForWallets,
 } from '@rainbow-me/rainbowkit';
+import {
+  bitgetWallet,
+} from '@rainbow-me/rainbowkit/wallets';
+import { createConfig, WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { WagmiProvider } from "wagmi";
 import { Chain } from "viem";
 import { mainnet } from "viem/chains";
+
 
 export const kaia = {
   id: 8217,
@@ -35,11 +40,29 @@ export const baobab = {
   testnet: true,
 } as const satisfies Chain;
 
+const projectId = 'YOUR_PROJECT_ID'; // Replace with your WalletConnect Project ID
+const chains = [kaia, baobab, mainnet] as const;
 
-const config = getDefaultConfig({
-  appName: 'KaiaGuard',
-  projectId: 'YOUR_PROJECT_ID', // Replace with your WalletConnect Project ID
-  chains: [kaia, baobab, mainnet],
+const { wallets } = getDefaultWallets();
+
+const connectors = connectorsForWallets(
+  [
+    ...wallets,
+    {
+      groupName: 'Other',
+      wallets: [bitgetWallet],
+    },
+  ],
+  {
+    appName: 'KaiaGuard',
+    projectId,
+  }
+);
+
+
+const config = createConfig({
+  connectors,
+  chains,
   ssr: true, 
 });
 
