@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-qrcode-logo/src/index.tsx b/node_modules/react-qrcode-logo/src/index.tsx
+index 4553243..1463125 100644
+--- a/node_modules/react-qrcode-logo/src/index.tsx
++++ b/node_modules/react-qrcode-logo/src/index.tsx
+@@ -201,7 +201,6 @@
+       fgColor={props.fgColor}
+       bgColor={props.bgColor}
+       level={props.ecLevel}
+-      errorCorrection={props.ecLevel}
+       // The QR code will be scaled up to the enclosing container using the style property below
+       style={{ height: 'auto', width: 'auto' }}
+       {...otherProps}
+
