@@ -124,6 +124,7 @@ const connectors = connectorsForWallets(
         iopayWallet,
         krakenWallet,
         kresusWallet,
+        ledgerWallet,
         magicEdenWallet,
         mewWallet,
         okxWallet,
